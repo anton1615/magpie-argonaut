@@ -1,0 +1,51 @@
+name: Sync Argonaut upstream
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Sync version and signing key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/sync-upstream.mjs --write
+
+      - name: Verify
+        run: bun test
+
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/argo.mjs; then
+            echo "Already in sync with the latest Argonaut release."
+            exit 0
+          fi
+          branch="bot/sync-argonaut-upstream"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add src/argo.mjs
+          git commit -m "chore: sync Argonaut upstream version and signing key"
+          git push --force origin "$branch"
+          if ! gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create --base main --head "$branch" \
+              --title "chore: sync Argonaut upstream version and signing key" \
+              --body "Automated update of VERSION and SIGNING_KEY in src/argo.mjs from the latest Celaris-dev1/Argonaut release."
+          fi
