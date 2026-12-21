@@ -2,8 +2,8 @@
 // Sync the per-release Argonaut version and client signing key from upstream.
 //
 // Upstream rotates CLIENT_SIGNING_KEY each release and sends its package
-// version as X-Argonaut-Version / User-Agent. This script reads the latest
-// GitHub release, extracts both values, and updates src/argo.mjs.
+// version as X-Argonaut-Version. This script reads the latest GitHub release,
+// extracts both values, and updates src/argo.mjs.
 //
 //   node scripts/sync-upstream.mjs --write   # update src/argo.mjs
 //   node scripts/sync-upstream.mjs --check   # fail if src/argo.mjs is stale

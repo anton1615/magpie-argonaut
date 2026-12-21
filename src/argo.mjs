@@ -14,7 +14,6 @@ export const ANON_TOKEN = "argonaut-anon";
 export const DEVICE_RE = /^[0-9a-f]{32}$/;
 export const SESSION_RE = /^ses_[0-9a-f]{32}$/;
 export const SESSION_HEADER = "x-magpie-argo-session";
-export const USER_AGENT = `argonaut/${VERSION}`;
 export const DEVICE_FLOW_TIMEOUT_MS = 10 * 60 * 1000;
 export const REFRESH_LEAD_MS = 24 * 60 * 60 * 1000;
 
@@ -146,7 +145,6 @@ function cliHeaders(device, { token, json = false } = {}) {
     ...(json ? { "content-type": "application/json" } : {}),
     "x-argonaut-device": device,
     "x-argonaut-version": VERSION,
-    "user-agent": USER_AGENT,
   };
   if (token) headers.authorization = `Bearer ${token}`;
   return headers;
@@ -470,10 +468,13 @@ function sessionFromRequest(request) {
 }
 
 function upstreamHeaders(request, { device, session, rawBody, ts, token }) {
-  const accept = request.headers.get("accept") || "application/json";
-  const headers = signHeaders({ device, session, rawBody, accept, ts, token });
-  headers["user-agent"] = USER_AGENT;
-  return headers;
+  let accept = request.headers.get("accept") || "application/json";
+  try {
+    if (JSON.parse(rawBody).stream === true) accept = "text/event-stream";
+  } catch {
+    /* prepareBody already validated the JSON body */
+  }
+  return signHeaders({ device, session, rawBody, accept, ts, token });
 }
 
 const LOCK_MESSAGE = /Another Argonaut run is already going on this device/i;

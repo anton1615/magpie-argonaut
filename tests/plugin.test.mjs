@@ -249,7 +249,7 @@ describe("plugin hooks", () => {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        accept: "text/event-stream",
+        accept: "application/json",
         [SESSION_HEADER]: requestSession,
         "x-magpie-caller-agent": "test-agent",
         authorization: "Bearer wrong",
@@ -263,6 +263,8 @@ describe("plugin hooks", () => {
     expect(calls[0].url).toBe(`${API_BASE}/chat/completions`);
     const h = calls[0].headers;
     expect(h.get("authorization")).toBe(`Bearer ${ANON_TOKEN}`);
+    expect(h.get("accept")).toBe("text/event-stream");
+    expect(h.get("user-agent")).toBeNull();
     expect(h.get("x-argonaut-device")).toBe(device);
     expect(h.get("x-argonaut-version")).toBe(VERSION);
     expect(h.get("x-argonaut-session")).toBe(requestSession);
