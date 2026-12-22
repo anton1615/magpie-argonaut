@@ -29,7 +29,7 @@ jobs:
       - name: Verify
         run: bun test
 
-      - name: Open or update pull request
+      - name: Open or update pull request and enable auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,3 +49,4 @@ jobs:
               --title "chore: sync Argonaut upstream version and signing key" \
               --body "Automated update of VERSION and SIGNING_KEY in src/argo.mjs from the latest Celaris-dev1/Argonaut release."
           fi
+          gh pr merge "$branch" --auto --squash --delete-branch
