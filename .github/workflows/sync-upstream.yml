@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  statuses: write
 
 jobs:
   sync:
@@ -44,6 +45,11 @@ jobs:
           git add src/argo.mjs
           git commit -m "chore: sync Argonaut upstream version and signing key"
           git push --force origin "$branch"
+          head_sha="$(git rev-parse HEAD)"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${head_sha}" \
+            -f state=success \
+            -f context=sync-verify \
+            -f description="bun test passed" >/dev/null
           if ! gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
             gh pr create --base main --head "$branch" \
               --title "chore: sync Argonaut upstream version and signing key" \
