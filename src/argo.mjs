@@ -1,7 +1,7 @@
 // Argo anonymous HTTP protocol: device id, request signature, session id,
 // serialization, and the OpenAI-compatible chat proxy.
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, link, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { API_BASE, MODEL_IDS, MODELS, NPM, SIGNED_IN_MODEL_IDS, SIGNED_IN_MODELS, SITE } from "./models.mjs";
@@ -81,16 +81,23 @@ export async function ensureDeviceId(env = process.env) {
   await mkdir(dirname(file), { recursive: true, mode: 0o700 });
   for (let attempt = 0; attempt < 5; attempt++) {
     const id = freshDeviceId();
+    const tmp = `${file}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
     try {
-      await writeFile(file, `${id}\n`, { mode: 0o600, flag: "wx" });
-      await chmod(file, 0o600).catch(() => {});
+      await writeFile(tmp, `${id}\n`, { mode: 0o600, flag: "wx" });
+      await chmod(tmp, 0o600).catch(() => {});
+      await link(tmp, file);
       return id;
     } catch (error) {
       if (error?.code !== "EEXIST") throw new ArgoPluginError(`Argo: cannot write device id at ${file}: ${error?.message ?? error}`);
-      const existing = (await readFile(file, "utf8").catch(() => "")).trim();
-      if (DEVICE_RE.test(existing)) return existing;
-      await rm(file, { force: true });
+    } finally {
+      await rm(tmp, { force: true }).catch(() => {});
     }
+    const existing = (await readFile(file, "utf8").catch(() => "")).trim();
+    if (DEVICE_RE.test(existing)) {
+      await chmod(file, 0o600).catch(() => {});
+      return existing;
+    }
+    await rm(file, { force: true });
   }
   throw new ArgoPluginError("Argo: could not create a stable device id");
 }
