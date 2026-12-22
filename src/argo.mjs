@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { API_BASE, MODEL_IDS, MODELS, NPM, SIGNED_IN_MODEL_IDS, SIGNED_IN_MODELS, SITE } from "./models.mjs";
 
-export const VERSION = "0.3.1";
+export const VERSION = "0.3.2";
 // Per-release client key shipped in Argonaut 0.3.1 src/providers/argo.ts.
 // It is public, not an account secret; a future release can rotate it.
 export const SIGNING_KEY = "65dbe80da36a679e3b485dcad58885ac0974a25ea6409054";
