@@ -55,6 +55,11 @@ jobs:
               --title "chore: sync Argonaut upstream version and signing key" \
               --body "Automated update of VERSION and SIGNING_KEY in src/argo.mjs from the latest Celaris-dev1/Argonaut release."
           fi
+          for _ in $(seq 1 15); do
+            state="$(gh pr view "$branch" --json mergeStateStatus --jq -r .mergeStateStatus)"
+            [ "$state" = "CLEAN" ] && break
+            sleep 1
+          done
           if ! gh pr merge "$branch" --auto --squash --delete-branch; then
             # GitHub rejects enabling auto-merge when the PR is already clean;
             # merge immediately in that case.
