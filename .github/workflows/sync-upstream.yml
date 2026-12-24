@@ -60,8 +60,10 @@ jobs:
             [ "$state" = "CLEAN" ] && break
             sleep 1
           done
-          if ! gh pr merge "$branch" --auto --squash --delete-branch; then
-            # GitHub rejects enabling auto-merge when the PR is already clean;
-            # merge immediately in that case.
+          if [ "$state" = "CLEAN" ]; then
+            echo "PR is CLEAN; merging directly with gh pr merge --squash --delete-branch"
             gh pr merge "$branch" --squash --delete-branch
+          else
+            echo "mergeStateStatus=$state; enabling auto-merge"
+            gh pr merge "$branch" --auto --squash --delete-branch
           fi
