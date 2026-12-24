@@ -56,7 +56,7 @@ jobs:
               --body "Automated update of VERSION and SIGNING_KEY in src/argo.mjs from the latest Celaris-dev1/Argonaut release."
           fi
           for _ in $(seq 1 15); do
-            state="$(gh pr view "$branch" --json mergeStateStatus --jq -r .mergeStateStatus)"
+            state="$(gh pr view "$branch" --json mergeStateStatus --jq .mergeStateStatus)"
             [ "$state" = "CLEAN" ] && break
             sleep 1
           done
