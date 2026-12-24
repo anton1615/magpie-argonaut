@@ -65,5 +65,8 @@ jobs:
             gh pr merge "$branch" --squash --delete-branch
           else
             echo "mergeStateStatus=$state; enabling auto-merge"
-            gh pr merge "$branch" --auto --squash --delete-branch
+            if ! gh pr merge "$branch" --auto --squash --delete-branch; then
+              echo "auto-merge rejected; merging directly"
+              gh pr merge "$branch" --squash --delete-branch
+            fi
           fi
